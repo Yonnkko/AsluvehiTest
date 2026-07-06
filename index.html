@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Heritage Archive</title>
+<style>
+  /* === EDIT: COLORS === */
+  :root {
+    --bg:          #ffffff;
+    --text-dark:   #111111;
+    --text-mid:    #444444;
+    --text-light:  #777777;
+    --accent:      #1a1a1a;
+    --accent-hover:#333333;
+    --card-radius: 16px;
+    --card-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Georgia', serif;
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden; /* clips cards that rotate below the fold */
+  }
+
+  /* ── ARC STAGE ── */
+  .arc-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  /*
+    arc-pivot: a static wrapper that shifts the rotation origin downward
+    so the fan opens upward toward the top of the screen.
+    === EDIT: ARC — increase translateY to push pivot lower (more cards visible),
+                     decrease to raise it (fewer cards visible at once).
+  */
+  .arc-pivot {
+    transform: translateY(220px);
+  }
+
+  /* Rotates all cards together as one fan */
+  .arc-spinner {
+    position: relative;
+    width: 0; height: 0;
+    animation: spin-arc 90s linear infinite; /* === EDIT: ARC — 90s = slow majestic spin */
+  }
+
+  @keyframes spin-arc {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .arc-card {
+    position: absolute;
+    width: 155px;
+    height: 205px;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    pointer-events: all;
+    cursor: pointer;
+    opacity: 0;
+    animation: card-in 1s ease forwards;
+    transition: box-shadow 0.25s;
+    /*
+      NO counter-rotation here — cards tilt naturally with their arc position,
+      exactly matching the reference fan layout.
+    */
+  }
+
+  .arc-card:hover {
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    z-index: 10;
+  }
+
+  .arc-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s;
+  }
+
+  .arc-card:hover img { transform: scale(1.07); }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.8) rotate(var(--tilt)); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1)   rotate(var(--tilt)); }
+  }
+
+  /* ── HERO COPY ── */
+  .hero-copy {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 0 24px;
+    max-width: 600px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+  }
+
+  .hero-copy p {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 1rem;
+    color: var(--text-mid);
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 14px 32px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .cta-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+  }
+
+  .cta-arrow { font-size: 1.1rem; transition: transform 0.2s; }
+  .cta-btn:hover .cta-arrow { transform: translateX(4px); }
+
+  /* ── FEATURE ROW ── */
+  .features {
+    display: flex;
+    justify-content: center;
+    padding: 60px 40px 80px;
+  }
+
+  .feature {
+    flex: 1;
+    max-width: 320px;
+    text-align: center;
+    padding: 0 32px;
+    border-right: 1px solid #e5e5e5;
+  }
+
+  .feature:last-child { border-right: none; }
+
+  .feature h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .feature p {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 0.875rem;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="arc-stage">
+    <div class="arc-pivot">
+      <div class="arc-spinner" id="arcSpinner"></div>
+    </div>
+  </div>
+
+  <!-- === EDIT: COPY — change all text inside these tags === -->
+  <div class="hero-copy">
+    <h1>Preserve &amp; Share Your Heritage</h1>
+    <p>Help us build a living archive of cultural memory — photos, stories, documents, and artefacts passed down through generations.</p>
+    <a href="#" class="cta-btn">
+      Start Contributing <span class="cta-arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- === EDIT: COPY — change feature titles and descriptions === -->
+<div class="features">
+  <div class="feature">
+    <h3>Authentic Records</h3>
+    <p>Every submission is carefully catalogued and linked to verified family histories and locations.</p>
+  </div>
+  <div class="feature">
+    <h3>Easy Upload</h3>
+    <p>Digitise and submit photos, documents, and oral accounts in minutes from any device.</p>
+  </div>
+  <div class="feature">
+    <h3>Rich Collection</h3>
+    <p>Browse thousands of artefacts spanning centuries of cultural and family heritage.</p>
+  </div>
+</div>
+
+<script>
+/* === EDIT: IMAGES — replace each URL with your own photo path or hosted URL === */
+const IMAGES = [
+  'https://picsum.photos/seed/heritage1/400/530',
+  'https://picsum.photos/seed/heritage2/400/530',
+  'https://picsum.photos/seed/heritage3/400/530',
+  'https://picsum.photos/seed/heritage4/400/530',
+  'https://picsum.photos/seed/heritage5/400/530',
+  'https://picsum.photos/seed/heritage6/400/530',
+  'https://picsum.photos/seed/heritage7/400/530',
+  'https://picsum.photos/seed/heritage8/400/530',
+  'https://picsum.photos/seed/heritage9/400/530',
+  'https://picsum.photos/seed/heritage10/400/530',
+];
+
+/* === EDIT: ARC — tweak these to reshape the fan === */
+const ARC_RADIUS = 520;   // px — larger = more spread out, less overlap
+const ARC_OFFSET = -90;   // degrees — −90 starts the fan at 12 o'clock
+
+const spinner = document.getElementById('arcSpinner');
+const count   = IMAGES.length;
+
+IMAGES.forEach((src, i) => {
+  // Distribute cards evenly around the full 360° circle.
+  // Cards below the pivot are hidden by hero's overflow:hidden,
+  // creating the fan-from-below effect.
+  const angleDeg = ARC_OFFSET + (i / count) * 360;
+  const angleRad = angleDeg * Math.PI / 180;
+
+  const x = Math.sin(angleRad) * ARC_RADIUS;
+  const y = -Math.cos(angleRad) * ARC_RADIUS;
+
+  // Tilt each card so its face points outward (tangent to the arc).
+  // angleDeg + 90 rotates the card to be perpendicular to its radius line.
+  // As the spinner rotates, the parent carries this tilt naturally —
+  // no counter-rotation needed, so the fan stays correct at all times.
+  const tilt = angleDeg + 90;
+
+  const card = document.createElement('div');
+  card.className = 'arc-card';
+  card.style.setProperty('--tilt', `${tilt}deg`);
+  card.style.cssText += `
+    left: ${x}px;
+    top:  ${y}px;
+    transform: translate(-50%, -50%) rotate(${tilt}deg);
+    animation-delay: ${i * 0.1}s;
+  `;
+
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = `Heritage image ${i + 1}`;
+  img.loading = 'lazy';
+
+  card.appendChild(img);
+  spinner.appendChild(card);
+});
+</script>
+</body>
+</html>
